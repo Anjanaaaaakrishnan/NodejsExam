@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment Manager</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    input {
+        margin: 5px 10px 5px 0;
+        padding: 5px;
+    }
+
+    button {
+        margin: 5px;
+        padding: 5px 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    th, td {
+        border: 1px solid #333;
+        padding: 8px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Appointment Manager</h2>
+
+<!-- Input Fields -->
+Patient Name:
+<input type="text" id="patientName">
+Doctor Name:
+<input type="text" id="doctorName">
+Appointment Date:
+<input type="date" id="appointmentDate">
+Time:
+<input type="time" id="time">
+
+<button onclick="addAppointment()">Add Appointment</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Appointment Date</th>
+            <th>Time</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="appointmentTable"></tbody>
+</table>
+
+<script>
+let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+// Add Appointment
+function addAppointment() {
+    const patientName = document.getElementById("patientName").value;
+    const doctorName = document.getElementById("doctorName").value;
+    const appointmentDate = document.getElementById("appointmentDate").value;
+    const time = document.getElementById("time").value;
+
+    if (patientName === "" || doctorName === "" || appointmentDate === "" || time === "") {
+        alert("Please fill all fields");
+        return;
+    }
+
+    appointments.push({
+        patientName,
+        doctorName,
+        appointmentDate,
+        time
+    });
+
+    localStorage.setItem("appointments", JSON.stringify(appointments));
+    clearInputs();
+    displayAppointments();
+}
+
+// Display Appointments
+function displayAppointments() {
+    const table = document.getElementById("appointmentTable");
+    table.innerHTML = "";
+
+    appointments.forEach((appt, index) => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${appt.patientName}</td>
+            <td>${appt.doctorName}</td>
+            <td>${appt.appointmentDate}</td>
+            <td>${appt.time}</td>
+            <td>
+                <button onclick="editAppointment(${index})">Edit</button>
+                <button onclick="deleteAppointment(${index})">Delete</button>
+            </td>
+        `;
+        table.appendChild(row);
+    });
+}
+
+// Edit Appointment
+function editAppointment(index) {
+    const appt = appointments[index];
+
+    // Pre-fill input fields for editing
+    document.getElementById("patientName").value = appt.patientName;
+    document.getElementById("doctorName").value = appt.doctorName;
+    document.getElementById("appointmentDate").value = appt.appointmentDate;
+    document.getElementById("time").value = appt.time;
+
+    const addButton = document.querySelector("button[onclick='addAppointment()']");
+    addButton.textContent = "Update Appointment";
+
+    addButton.onclick = function() {
+        appt.patientName = document.getElementById("patientName").value;
+        appt.doctorName = document.getElementById("doctorName").value;
+        appt.appointmentDate = document.getElementById("appointmentDate").value;
+        appt.time = document.getElementById("time").value;
+
+        localStorage.setItem("appointments", JSON.stringify(appointments));
+        clearInputs();
+
+        addButton.textContent = "Add Appointment";
+        addButton.onclick = addAppointment;
+
+        displayAppointments();
+    };
+}
+
+// Delete Appointment
+function deleteAppointment(index) {
+    if (confirm("Are you sure you want to delete this appointment?")) {
+        appointments.splice(index, 1);
+        localStorage.setItem("appointments", JSON.stringify(appointments));
+        displayAppointments();
+    }
+}
+
+// Clear input fields
+function clearInputs() {
+    document.getElementById("patientName").value = "";
+    document.getElementById("doctorName").value = "";
+    document.getElementById("appointmentDate").value = "";
+    document.getElementById("time").value = "";
+}
+
+// Load appointments on page load
+displayAppointments();
+</script>
+
+</body>
+</html>

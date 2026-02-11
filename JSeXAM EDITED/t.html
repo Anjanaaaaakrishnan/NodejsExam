@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Manager</title>
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    th, td {
+        border: 1px solid #333;
+        padding: 8px;
+        text-align: center;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    .completed {
+        color: green;
+        font-weight: bold;
+    }
+    button {
+        margin: 2px;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Task Manager</h2>
+
+<!-- Input Fields -->
+Task Name:
+<input type="text" id="taskName">
+Subject:
+<input type="text" id="subject">
+Due Date:
+<input type="date" id="dueDate">
+Status:
+<input type="text" id="status">
+
+<button onclick="addTask()">Add Task</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>Task Name</th>
+            <th>Subject</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="taskTable"></tbody>
+</table>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function addTask() {
+        const taskName = document.getElementById("taskName").value;
+        const subject = document.getElementById("subject").value;
+        const dueDate = document.getElementById("dueDate").value;
+        const status = document.getElementById("status").value;
+
+        if (taskName == "") return;
+
+        tasks.push({
+            taskName,
+            subject,
+            dueDate,
+            status,
+            completed: false
+        });
+
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        clearInputs();
+        displayTasks();
+    }
+
+    function displayTasks() {
+        const table = document.getElementById("taskTable");
+        table.innerHTML = "";
+
+        tasks.forEach((task, index) => {
+            const row = document.createElement("tr");
+            if (task.completed) row.classList.add("completed");
+
+            row.innerHTML = `
+                <td>${task.taskName}</td>
+                <td>${task.subject}</td>
+                <td>${task.dueDate}</td>
+                <td>${task.completed ? "Completed" : task.status}</td>
+                <td>
+                    <button onclick="toggleComplete(${index})">Complete</button>
+                    <button onclick="editTask(${index})">Edit</button>
+                    <button onclick="deleteTask(${index})">Delete</button>
+                </td>
+            `;
+            table.appendChild(row);
+        });
+    }
+
+    function toggleComplete(index) {
+        tasks[index].completed = true;
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        displayTasks();
+    }
+
+    function editTask(index) {
+        const task = tasks[index];
+
+        const newTaskName = prompt("Task Name:", task.taskName);
+        const newSubject = prompt("Subject:", task.subject);
+        const newDueDate = prompt("Due Date:", task.dueDate);
+        const newStatus = prompt("Status:", task.status);
+
+        if (newTaskName !== null) {
+            task.taskName = newTaskName;
+            task.subject = newSubject;
+            task.dueDate = newDueDate;
+            task.status = newStatus;
+        }
+
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        displayTasks();
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        displayTasks();
+    }
+
+    function clearInputs() {
+        document.getElementById("taskName").value = "";
+        document.getElementById("subject").value = "";
+        document.getElementById("dueDate").value = "";
+        document.getElementById("status").value = "";
+    }
+
+    displayTasks();
+</script>
+
+</body>
+</html>
